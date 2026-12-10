@@ -14,6 +14,7 @@ import frc.robot.RobotContainer;
 import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj.Encoder;
 import frc.robot.Constants;
 
 public class CannonUtil extends SubsystemBase {
@@ -21,10 +22,12 @@ public class CannonUtil extends SubsystemBase {
   private TalonSRX shooter;
   private TalonSRX loader;
 
+  private Encoder shooterEncoder;
+
   public CannonUtil() {
     shooter = new TalonSRX(Constants.SHOOTER);    // changed names
     loader = new TalonSRX(Constants.LOADER);
-
+    shooterEncoder = new Encoder(0, 1);
     SmartDashboard.putData(this);
   }
 
@@ -84,5 +87,9 @@ public class CannonUtil extends SubsystemBase {
 
         builder.addStringProperty("Shooter State", () -> RobotContainer.getShooterState().toString(), null);
         builder.addDoubleProperty("Shooter Percent Output", () -> shooter.getMotorOutputPercent(), null);
+
+        builder.addDoubleProperty("Shooter Encoder Rate", () -> shooterEncoder.getRate(), null);
+        builder.addDoubleProperty("Shooter Encoder Distance", () -> shooterEncoder.getDistance(), null);
+
     }
 }
