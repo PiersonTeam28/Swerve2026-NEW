@@ -79,6 +79,10 @@ public class CannonUtil extends SubsystemBase {
   @Override
   public void initSendable(SendableBuilder builder) {
         builder.addStringProperty("Command", () -> getCurrentCommand() != null ? getCurrentCommand().getName() : "null", null);
+        builder.addStringProperty("Loader State", () -> RobotContainer.getLoaderState().toString(), null);
         builder.addDoubleProperty("Loader Percent Output", () -> loader.getMotorOutputPercent(), null);
+
+        builder.addStringProperty("Shooter State", () -> RobotContainer.getShooterState().toString(), null);
+        builder.addDoubleProperty("Shooter Percent Output", () -> shooter.getMotorOutputPercent(), null);
     }
 }
