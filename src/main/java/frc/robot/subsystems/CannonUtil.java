@@ -11,7 +11,8 @@ import com.ctre.phoenix.motorcontrol.can.TalonSRX;
 import com.ctre.phoenix.motorcontrol.TalonSRXControlMode;
 
 import frc.robot.RobotContainer;
-
+import edu.wpi.first.util.sendable.SendableBuilder;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
 
@@ -23,6 +24,8 @@ public class CannonUtil extends SubsystemBase {
   public CannonUtil() {
     shooter = new TalonSRX(Constants.SHOOTER);    // changed names
     loader = new TalonSRX(Constants.LOADER);
+
+    SmartDashboard.putData(this);
   }
 
   @Override
@@ -72,4 +75,10 @@ public class CannonUtil extends SubsystemBase {
     }
     //loader.set(TalonSRXControlMode.PercentOutput, motorSpeed);
   }
+
+  @Override
+  public void initSendable(SendableBuilder builder) {
+        builder.addStringProperty("Command", () -> getCurrentCommand() != null ? getCurrentCommand().getName() : "null", null);
+        builder.addDoubleProperty("Loader Percent Output", () -> loader.getMotorOutputPercent(), null);
+    }
 }

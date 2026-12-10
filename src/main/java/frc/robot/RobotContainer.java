@@ -105,6 +105,9 @@ public class RobotContainer {
         // x loads shot 
         joystick1.x().onTrue(new OperateShooter(cannonUtil, RobotStates.loaderMotor.LOADING, RobotStates.shooterMotor.LOADING));
 
+        // b stops the loader but keeps the shooter in the loading state, this is to be used when the loader must be stopped manually
+        joystick1.b().onTrue(new OperateShooter(cannonUtil, RobotStates.loaderMotor.LOADED, RobotStates.shooterMotor.LOADING));
+
         // right bumper shoots
         joystick1.rightBumper().onTrue(new OperateShooter(cannonUtil, RobotStates.loaderMotor.SHOOTING, RobotStates.shooterMotor.SHOOTING)).onFalse(new OperateShooter(cannonUtil, RobotStates.loaderMotor.EMPTY, RobotStates.shooterMotor.SHOT));
 
