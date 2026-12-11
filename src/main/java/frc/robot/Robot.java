@@ -23,7 +23,7 @@ public class Robot extends TimedRobot {
   }
 
   @Override
-  public void disabledInit() {}
+  public void disabledInit() { m_robotContainer.stopMechanisms(); }
 
   @Override
   public void disabledPeriodic() {}
@@ -57,11 +57,12 @@ public class Robot extends TimedRobot {
   public void teleopPeriodic() {}
 
   @Override
-  public void teleopExit() {}
+  public void teleopExit() { m_robotContainer.stopMechanisms(); }
 
   @Override
   public void testInit() {
     CommandScheduler.getInstance().cancelAll();
+    m_robotContainer.stopMechanisms();
   }
 
   @Override

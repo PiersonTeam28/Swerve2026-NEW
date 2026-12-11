@@ -1,47 +1,36 @@
-// Copyright (c) FIRST and other WPILib contributors.
-// Open Source Software; you can modify and/or share it under the terms of
-// the WPILib BSD license file in the root directory of this project.
-
 package frc.robot.commands;
 
+import java.util.function.BooleanSupplier;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.subsystems.ElevatorUtil;
 
-/* You should consider using the more terse Command factories API instead https://docs.wpilib.org/en/stable/docs/software/commandbased/organizing-command-based.html#defining-commands */
+/** Continuously resolves current inputs, including overlapping direction buttons. */
 public class OperateElevator extends Command {
-  /** Creates a new OperateElevator. */
-  private final ElevatorUtil m_elevator;
-  private final String m_direction;
+    private final ElevatorUtil elevator;
+    private final BooleanSupplier up;
+    private final BooleanSupplier down;
+    private final BooleanSupplier operatorActive;
 
-  public OperateElevator(ElevatorUtil elevator, String direction) {
-    // Use addRequirements() here to declare subsystem dependencies.
-    m_elevator = elevator;
-    addRequirements(m_elevator);
-    m_direction = direction;
-  }
+    public OperateElevator(ElevatorUtil elevator, BooleanSupplier up, BooleanSupplier down,
+            BooleanSupplier operatorActive) {
+        this.elevator = elevator;
+        this.up = up;
+        this.down = down;
+        this.operatorActive = operatorActive;
+        addRequirements(elevator);
+    }
 
-  // Called when the command is initially scheduled.
-  @Override
-  public void initialize() {}
+    @Override
+    public void execute() {
+        if (operatorActive.getAsBoolean()) {
+            elevator.move(up.getAsBoolean(), down.getAsBoolean());
+        } else {
+            elevator.elevatorStop();
+        }
+    }
 
-  // Called every time the scheduler runs while the command is scheduled.
-  @Override
-  public void execute() {
-    if (m_direction.equals("up")) 
-      m_elevator.elevatorUp();
-    else if (m_direction.equals("down")) 
-      m_elevator.elevatorDown();
-    else if (m_direction.equals("stop")) 
-    m_elevator.elevatorStop();
-  }
-
-  // Called once the command ends or is interrupted.
-  @Override
-  public void end(boolean interrupted) {}
-
-  // Returns true when the command should end.
-  @Override
-  public boolean isFinished() {
-    return false;
-  }
+    @Override
+    public void end(boolean interrupted) {
+        elevator.elevatorStop();
+    }
 }

@@ -1,95 +1,125 @@
-// Copyright (c) FIRST and other WPILib contributors.
-// Open Source Software; you can modify and/or share it under the terms of
-// the WPILib BSD license file in the root directory of this project.
-
 package frc.robot.subsystems;
 
-import frc.handlers.RobotStates;
-import frc.handlers.RobotStates.loaderMotor;
-
+import java.util.function.BooleanSupplier;
+import java.util.function.DoubleConsumer;
+import java.util.function.DoubleSupplier;
 import com.ctre.phoenix.motorcontrol.can.TalonSRX;
 import com.ctre.phoenix.motorcontrol.TalonSRXControlMode;
-
-import frc.robot.RobotContainer;
 import edu.wpi.first.util.sendable.SendableBuilder;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Encoder;
+import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.FunctionalCommand;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
+import frc.robot.control.CannonController;
 
+/** Hardware adapter for the timed-fill / single-cycle cannon controller. */
 public class CannonUtil extends SubsystemBase {
-  /** Creates a new CannonUtil. */
-  private TalonSRX shooter;
-  private TalonSRX loader;
+    private final CannonController controller;
+    private final DoubleSupplier clock;
+    private final DoubleSupplier encoderCounts;
+    private final BooleanSupplier operatorActive;
+    private final DoubleConsumer fillOutput;
+    private final DoubleConsumer fireOutput;
 
-  private Encoder shooterEncoder;
-
-  public CannonUtil() {
-    shooter = new TalonSRX(Constants.SHOOTER);    // changed names
-    loader = new TalonSRX(Constants.LOADER);
-    shooterEncoder = new Encoder(0, 1);
-    SmartDashboard.putData(this);
-  }
-
-  @Override
-  public void periodic() {
-    // This method will be called once per scheduler run
-  }
-
-  public void setLoader(double motorSpeed, RobotStates.loaderMotor state) {
-    RobotContainer.setLoaderState(state);
-
-    switch (state) {
-      case LOADING:
-        loader.set(TalonSRXControlMode.PercentOutput, Constants.LOADING_SPEED);
-        break;
-      case LOADED:
-        loader.set(TalonSRXControlMode.PercentOutput, Constants.LOADED_SPEED);
-        break;
-      case SHOOTING:
-        loader.set(TalonSRXControlMode.PercentOutput, Constants.LOADED_SPEED);
-        break;
-      case EMPTY:
-        loader.set(TalonSRXControlMode.PercentOutput, 0);
-        break;
-      default:
-        loader.set(TalonSRXControlMode.PercentOutput, 0);
-        break;
+    private static final class Hardware {
+        final TalonSRX fillValve = new TalonSRX(Constants.FILL_VALVE);
+        final TalonSRX firingMotor = new TalonSRX(Constants.FIRING_MOTOR);
+        final Encoder encoder = new Encoder(Constants.TRIGGER_ENCODER_A, Constants.TRIGGER_ENCODER_B);
     }
-    //loader.set(TalonSRXControlMode.PercentOutput, motorSpeed);
-  }
 
-  public void setShooter(double motorSpeed, RobotStates.shooterMotor state) {
-    RobotContainer.setShooterState(state);
-
-    switch (state) {
-      case LOADING:
-        shooter.set(TalonSRXControlMode.PercentOutput, 0.0);
-        break;
-      case SHOT:
-        shooter.set(TalonSRXControlMode.PercentOutput, Constants.SHOT_SPEED);
-        break;
-      case SHOOTING:
-        shooter.set(TalonSRXControlMode.PercentOutput, Constants.SHOOTING_SPEED);
-        break;
-      default:
-        shooter.set(TalonSRXControlMode.PercentOutput, 0.0);
-        break;
+    public CannonUtil() {
+        this(new Hardware());
     }
-    //loader.set(TalonSRXControlMode.PercentOutput, motorSpeed);
-  }
 
-  @Override
-  public void initSendable(SendableBuilder builder) {
-        builder.addStringProperty("Command", () -> getCurrentCommand() != null ? getCurrentCommand().getName() : "null", null);
-        builder.addStringProperty("Loader State", () -> RobotContainer.getLoaderState().toString(), null);
-        builder.addDoubleProperty("Loader Percent Output", () -> loader.getMotorOutputPercent(), null);
+    private CannonUtil(Hardware hardware) {
+        this(new CannonController(Constants.CANNON_HARDWARE_VERIFIED,
+                        Constants.TRIGGER_COUNTS_PER_REVOLUTION, Constants.TRIGGER_ENCODER_DIRECTION,
+                        Constants.TRIGGER_OUTPUT, Constants.TRIGGER_TIMEOUT_SECONDS,
+                        Constants.TRIGGER_STALL_SECONDS),
+                Timer::getFPGATimestamp, hardware.encoder::get,
+                () -> DriverStation.isTeleopEnabled()
+                        && DriverStation.isJoystickConnected(Constants.OPERATOR_CONTROLLER_PORT),
+                value -> hardware.fillValve.set(TalonSRXControlMode.PercentOutput, value),
+                value -> hardware.firingMotor.set(TalonSRXControlMode.PercentOutput, value));
+    }
 
-        builder.addStringProperty("Shooter State", () -> RobotContainer.getShooterState().toString(), null);
-        builder.addDoubleProperty("Shooter Percent Output", () -> shooter.getMotorOutputPercent(), null);
+    /** Injectable I/O for desktop simulation and integration tests. */
+    public CannonUtil(CannonController controller, DoubleSupplier clock, DoubleSupplier encoderCounts,
+            BooleanSupplier operatorActive, DoubleConsumer fillOutput, DoubleConsumer fireOutput) {
+        this.controller = controller;
+        this.clock = clock;
+        this.encoderCounts = encoderCounts;
+        this.operatorActive = operatorActive;
+        this.fillOutput = fillOutput;
+        this.fireOutput = fireOutput;
+        writeOutputs();
+        SmartDashboard.putData("Cannon", this);
+    }
 
-        builder.addDoubleProperty("Shooter Encoder Rate", () -> shooterEncoder.getRate(), null);
-        builder.addDoubleProperty("Shooter Encoder Distance", () -> shooterEncoder.getDistance(), null);
+    public Command fillCommand(double durationSeconds) {
+        return cycleCommand(CannonController.State.FILLING,
+                () -> controller.requestFill(clock.getAsDouble(), durationSeconds));
+    }
 
+    /** The arm input is evaluated at the fire-button edge, not while creating bindings. */
+    public Command fireCommand(BooleanSupplier armed) {
+        return cycleCommand(CannonController.State.FIRING,
+                () -> armed.getAsBoolean()
+                        && controller.requestFire(clock.getAsDouble(), encoderCounts.getAsDouble()));
+    }
+
+    private Command cycleCommand(CannonController.State runningState, BooleanSupplier request) {
+        boolean[] accepted = {false};
+        return new FunctionalCommand(
+                () -> {
+                    accepted[0] = false;
+                    if (operatorActive.getAsBoolean()) {
+                        accepted[0] = request.getAsBoolean();
+                    } else {
+                        controller.abort();
+                    }
+                    writeOutputs();
+                },
+                () -> {},
+                interrupted -> {
+                    if (interrupted && accepted[0]) stop();
+                },
+                () -> !accepted[0] || controller.getState() != runningState,
+                this
+        ).withInterruptBehavior(Command.InterruptionBehavior.kCancelIncoming);
+    }
+
+
+    @Override
+    public void periodic() {
+        controller.update(clock.getAsDouble(), encoderCounts.getAsDouble(), operatorActive.getAsBoolean());
+        writeOutputs();
+    }
+
+    public void stop() {
+        controller.abort();
+        writeOutputs();
+    }
+
+    private void writeOutputs() {
+        // Close the fill path before applying any firing output.
+        fillOutput.accept(controller.getFillOutput());
+        fireOutput.accept(controller.getFireOutput());
+    }
+
+    @Override
+    public void initSendable(SendableBuilder builder) {
+        builder.setSmartDashboardType("Subsystem");
+        builder.addStringProperty("State", () -> controller.getState().name(), null);
+        builder.addStringProperty("Status", controller::getStatus, null);
+        builder.addDoubleProperty("Fill Commanded Output", controller::getFillOutput, null);
+        builder.addDoubleProperty("Fire Commanded Output", controller::getFireOutput, null);
+        builder.addDoubleProperty("Trigger Encoder Counts", encoderCounts, null);
+        builder.addBooleanProperty("Operator Active", operatorActive, null);
+        builder.addBooleanProperty("Hardware Verified", () -> Constants.CANNON_HARDWARE_VERIFIED, null);
     }
 }

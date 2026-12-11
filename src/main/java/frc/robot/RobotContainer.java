@@ -16,10 +16,6 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 
-import frc.handlers.RobotStates;
-
-import frc.robot.commands.OperateElevator;
-import frc.robot.commands.OperateShooter;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.ElevatorUtil;
@@ -38,21 +34,14 @@ public class RobotContainer {
 
     private final Telemetry logger = new Telemetry(MaxSpeed);
 
-    private static RobotStates.elevatorMotor elevatorState;
-    private static RobotStates.loaderMotor loaderState;
-    private static RobotStates.shooterMotor shooterState;
-
     private final ElevatorUtil elevatorUtil = new ElevatorUtil();
 
     private final CannonUtil cannonUtil = new CannonUtil();
 
-
-
-
     private final CommandXboxController joystick0 = new CommandXboxController(0);
 
-    private final CommandXboxController joystick1 = new CommandXboxController(1); 
-   
+    private final CommandXboxController joystick1 = new CommandXboxController(Constants.OPERATOR_CONTROLLER_PORT);
+
     public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
 
     public RobotContainer() {
@@ -93,23 +82,7 @@ public class RobotContainer {
         // reset the field-centric heading on left bumper press
         joystick0.leftBumper().onTrue(drivetrain.runOnce(() -> drivetrain.seedFieldCentric()));
 
-
-        // second controller for elevator, loader and shooter
-
-        // y moves elevator up
-        joystick1.y().onTrue(new OperateElevator(elevatorUtil, "up")).onFalse(new OperateElevator(elevatorUtil, "stop"));
-
-        // a moves elevator down
-        joystick1.a().onTrue(new OperateElevator(elevatorUtil, "down")).onFalse(new OperateElevator(elevatorUtil, "stop"));
-
-        // x loads shot 
-        joystick1.x().onTrue(new OperateShooter(cannonUtil, RobotStates.loaderMotor.LOADING, RobotStates.shooterMotor.LOADING));
-
-        // b stops the loader but keeps the shooter in the loading state, this is to be used when the loader must be stopped manually
-        joystick1.b().onTrue(new OperateShooter(cannonUtil, RobotStates.loaderMotor.LOADED, RobotStates.shooterMotor.LOADING));
-
-        // right bumper shoots
-        joystick1.rightBumper().onTrue(new OperateShooter(cannonUtil, RobotStates.loaderMotor.SHOOTING, RobotStates.shooterMotor.SHOOTING)).onFalse(new OperateShooter(cannonUtil, RobotStates.loaderMotor.EMPTY, RobotStates.shooterMotor.SHOT));
+        OperatorControls.configure(joystick1, elevatorUtil, cannonUtil);
 
         drivetrain.registerTelemetry(logger::telemeterize);
     }
@@ -118,27 +91,8 @@ public class RobotContainer {
         return Commands.print("No autonomous command configured");
     }
 
-    public static void setElevatorState(RobotStates.elevatorMotor state){
-        elevatorState = state;
-    }
-
-    public static void setLoaderState(RobotStates.loaderMotor state){
-        loaderState = state;
-    }
-
-    public static void setShooterState(RobotStates.shooterMotor state){
-        shooterState = state;
-    }
-
-    public static RobotStates.elevatorMotor getElevatorState(){
-        return elevatorState;
-    }
-
-    public static RobotStates.loaderMotor getLoaderState(){
-        return loaderState;
-    }
-
-    public static RobotStates.shooterMotor getShooterState(){
-        return shooterState;
+    public void stopMechanisms() {
+        cannonUtil.stop();
+        elevatorUtil.elevatorStop();
     }
 }

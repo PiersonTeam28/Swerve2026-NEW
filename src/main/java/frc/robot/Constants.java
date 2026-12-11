@@ -10,8 +10,8 @@ public class Constants {
      * CAN ID Mappings
      */
     public static final int ELEVATOR = 15;
-    public static final int LOADER = 16; // changed trigger to LOADER
-    public static final int SHOOTER = 20; //changed SOLENOID to SHOOTER
+    public static final int FIRING_MOTOR = 16; // Old active Cannon.java mapping; verify on robot.
+    public static final int FILL_VALVE = 20;
 
     // Swerve Drive CAN IDs
     public static final int FRONT_LEFT_ANGLEMOTOR = 9;
@@ -45,14 +45,19 @@ public class Constants {
     public static final double SPEED_DOWN = -1.0;
     public static final double ELEVATOR_STOP = 0.0;
 
-    public static final double LOADING_SPEED = 0.75;
-    public static final double LOADING_TIME = 1.0;
-    public static final double LOADED_SPEED = 0.0;
+    public static final int OPERATOR_CONTROLLER_PORT = 1;
+    public static final double SHORT_FILL_SECONDS = 1.0;
+    public static final double LONG_FILL_SECONDS = 1.5;
 
-    public static final double SHOOTING_SPEED = 1.0;
-    public static final double SHOT_SPEED = 0.0;
-
-
-
-
+    // Commissioning gates: leave inhibited until wiring/valve behavior is verified.
+    public static final boolean CANNON_HARDWARE_VERIFIED = false;
+    public static final int TRIGGER_ENCODER_A = 0;
+    public static final int TRIGGER_ENCODER_B = 1;
+    // WPILib Encoder.get() counts for ONE revolution of the actual trigger mechanism,
+    // including gearing. Zero deliberately inhibits firing until physically measured.
+    public static final double TRIGGER_COUNTS_PER_REVOLUTION = 0;
+    public static final int TRIGGER_ENCODER_DIRECTION = 1; // +1 or -1; verify with firing direction.
+    public static final double TRIGGER_OUTPUT = 0.2; // Initial bench setting, requires validation.
+    public static final double TRIGGER_TIMEOUT_SECONDS = 2.0;
+    public static final double TRIGGER_STALL_SECONDS = 0.25;
 }
