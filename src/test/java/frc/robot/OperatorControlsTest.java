@@ -36,6 +36,7 @@ class OperatorControlsTest {
         DriverStationSim.setEnabled(true);
         var operator = new CommandXboxController(1);
         xbox = new XboxControllerSim(operator.getHID());
+        xbox.setPOV(-1); // Explicit neutral D-pad; HAL reset initializes its raw value to zero.
         controller = new CannonController(true, 360, 1, 0.2, 2, 0.25);
         var cannon = new CannonUtil(controller, () -> now, () -> counts,
                 () -> DriverStation.isTeleopEnabled() && DriverStation.isJoystickConnected(1),

@@ -60,4 +60,23 @@ public class Constants {
     public static final double TRIGGER_OUTPUT = 0.2; // Initial bench setting, requires validation.
     public static final double TRIGGER_TIMEOUT_SECONDS = 2.0;
     public static final double TRIGGER_STALL_SECONDS = 0.25;
+    public static final double TRIGGER_STOP_TOLERANCE_COUNTS = 1.0; // Validate on depressurized mechanism.
+
+    // FUSCH 0-200 PSI sensor, nominal 0.5-4.5 V output. Verify port, pinout and gauge calibration.
+    public static final int PRESSURE_ANALOG_CHANNEL = 0;
+    public static final boolean PRESSURE_SENSOR_VERIFIED = false;
+    public static final double PRESSURE_ZERO_VOLTS = 0.5;
+    public static final double PRESSURE_FULL_VOLTS = 4.5;
+    public static final double PRESSURE_FULL_SCALE_PSI = 200;
+    // Deliberately unconfigured: no operating pressure is assumed safe by this code.
+    public static final double SHORT_TARGET_PSI = 0;
+    public static final double LONG_TARGET_PSI = 0;
+    public static final double EMPTY_THRESHOLD_PSI = 0;
+    public static final double MAXIMUM_PRESSURE_PSI = 0;
+    public static final double PRESSURE_TOLERANCE_PSI = 2;
+    public static final double PRESSURE_SETTLE_SECONDS = 0.25;
+    public static final double FILL_TIMEOUT_SECONDS = 5;
+    public static final double DISCHARGE_TIMEOUT_SECONDS = 2;
+    public static final double EMPTY_CONFIRM_SECONDS = 0.1;
+
 }
