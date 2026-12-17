@@ -70,7 +70,7 @@ def rows(x,y,width,data):
 
 c.setFillColor(NAVY); c.rect(0,H-61,W,61,fill=1,stroke=0)
 text(26,H-28,"PIERSON TEAM 28  |  T-SHIRT CANNON",19,white,True)
-text(27,H-47,"Controller cheat sheet - pressure-mode software - December 11, 2026",9,HexColor("#dce8ef"))
+text(27,H-47,"Controller cheat sheet - pressure-mode software - December 17, 2026",9,HexColor("#dce8ef"))
 left=26; right=407; col=359
 text(left, H-84,"DRIVER  /  Controller 0",13,NAVY,True)
 text(right,H-84,"OPERATOR  /  Controller 1",13,TEAL,True)
@@ -91,7 +91,7 @@ operator=[
 ("Y / A - hold","Y raises; A lowers. Both or neither stops elevation."),
 ("X / B - press","X fills to SHORT PSI preset; B fills to LONG PSI preset."),
 ("Left trigger","Hold to arm the firing request."),
-("Right trigger","Press while armed: ONE 180-degree firing cycle. Release does not stop the accepted cycle."),
+("Right trigger","Press while armed: ONE 360-degree firing cycle. Release does not stop the accepted cycle."),
 ("D-pad Left","Select MANUAL. Press X/B for each refill."),
 ("D-pad Right","Select AUTO. First fill needs X/B; after shots it reuses that preset."),
 ("Back - press","Stop fill/fire, cancel rumble, return to Manual. Does not vent, stop elevation, or stop driving."),
@@ -116,7 +116,7 @@ assert footer-13 > 15, f"Page too crowded: footer={footer}"
 c.showPage(); c.save()
 
 # Editable companion: every input is enumerated, including test combinations.
-md = "# Cannon robot controller cheat sheet\n\nCommissioning draft - December 11, 2026. Fill/fire remain inhibited pending verification.\n\n"
+md = "# Cannon robot controller cheat sheet\n\nCommissioning draft - December 17, 2026. Fill/fire remain inhibited pending verification.\n\n"
 for title,data in [("Driver - controller 0",driver),("Operator - controller 1",operator)]:
     md += "## "+title+"\n\n| Input | Action |\n|---|---|\n"
     for label,description in data: md += "| "+label+" | "+description+" |\n"

@@ -152,7 +152,7 @@ public final class CannonController {
         emptySince = Double.NaN;
         deadline = now + fireTimeoutSeconds;
         state = State.FIRING;
-        status = "Firing one half turn";
+        status = "Firing one full turn";
         return true;
     }
 
@@ -254,13 +254,13 @@ public final class CannonController {
             double progress = (encoderCount - fireStartCount) * encoderDirection;
             if (progress < lastProgress - 1) {
                 fault("Encoder moved in the wrong direction");
-            } else if (progress >= countsPerTriggerRevolution / 2.0) {
+            } else if (progress >= countsPerTriggerRevolution) {
                 if (pressureSettings == null) {
                     state = State.EMPTY;
                     status = "Trigger cycle complete - refill required";
                 } else {
                     expectedStopCount = fireStartCount
-                            + encoderDirection * countsPerTriggerRevolution / 2.0;
+                            + encoderDirection * countsPerTriggerRevolution;
                     if (!stoppedPositionValid(encoderCount)) return;
                     emptySince = lastPressure <= pressureSettings.emptyPsi() ? now : Double.NaN;
                     state = State.VERIFYING_DISCHARGE;

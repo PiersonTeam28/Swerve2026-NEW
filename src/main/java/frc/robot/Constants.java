@@ -6,12 +6,13 @@ package frc.robot;
 
 /** Add your docs here. */
 public class Constants {
+    public static final boolean ENABLE_DRY_ENCODER_TEST = false; // Opt-in, gas-isolated Test mode only.
     /*
      * CAN ID Mappings
      */
     public static final int ELEVATOR = 15;
-    public static final int FIRING_MOTOR = 16; // Old active Cannon.java mapping; verify on robot.
-    public static final int FILL_VALVE = 20;
+    public static final int FIRING_MOTOR = 20; // Physically traced at the robot: cam/trigger motor.
+    public static final int FILL_VALVE = 16; // Physically traced at the robot: gas fill actuator.
 
     // Swerve Drive CAN IDs
     public static final int FRONT_LEFT_ANGLEMOTOR = 9;
@@ -54,10 +55,10 @@ public class Constants {
     public static final int TRIGGER_ENCODER_A = 0;
     public static final int TRIGGER_ENCODER_B = 1;
     // WPILib Encoder.get() counts for ONE revolution of the actual trigger mechanism,
-    // including gearing. Zero deliberately inhibits firing until physically measured.
-    public static final double TRIGGER_COUNTS_PER_REVOLUTION = 0;
+    // PG71 exact reduction times 7 motor-shaft pulses; confirm HOME alignment in dry tests.
+    public static final double TRIGGER_COUNTS_PER_REVOLUTION = 7.0 * 226233.0 / 3179.0;
     public static final int TRIGGER_ENCODER_DIRECTION = 1; // +1 or -1; verify with firing direction.
-    public static final double TRIGGER_OUTPUT = 0.2; // Initial bench setting, requires validation.
+    public static final double TRIGGER_OUTPUT = 0.1; // Cam motion verified at 10%; full-cycle stopping still requires validation.
     public static final double TRIGGER_TIMEOUT_SECONDS = 2.0;
     public static final double TRIGGER_STALL_SECONDS = 0.25;
     public static final double TRIGGER_STOP_TOLERANCE_COUNTS = 1.0; // Validate on depressurized mechanism.

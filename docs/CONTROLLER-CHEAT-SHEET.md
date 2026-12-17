@@ -1,6 +1,6 @@
 # Cannon robot controller cheat sheet
 
-Commissioning draft - December 11, 2026. Fill/fire remain inhibited pending verification.
+Commissioning draft - December 17, 2026. Fill/fire remain inhibited pending verification.
 
 ## Driver - controller 0
 
@@ -21,7 +21,7 @@ Commissioning draft - December 11, 2026. Fill/fire remain inhibited pending veri
 | Y / A - hold | Y raises; A lowers. Both or neither stops elevation. |
 | X / B - press | X fills to SHORT PSI preset; B fills to LONG PSI preset. |
 | Left trigger | Hold to arm the firing request. |
-| Right trigger | Press while armed: ONE 180-degree firing cycle. Release does not stop the accepted cycle. |
+| Right trigger | Press while armed: ONE 360-degree firing cycle. Release does not stop the accepted cycle. |
 | D-pad Left | Select MANUAL. Press X/B for each refill. |
 | D-pad Right | Select AUTO. First fill needs X/B; after shots it reuses that preset. |
 | Back - press | Stop fill/fire, cancel rumble, return to Manual. Does not vent, stop elevation, or stop driving. |

@@ -19,7 +19,11 @@ public class Robot extends TimedRobot {
 
   @Override
   public void robotPeriodic() {
-    CommandScheduler.getInstance().run(); 
+    if (Constants.ENABLE_DRY_ENCODER_TEST && edu.wpi.first.wpilibj.DriverStation.isTest()) {
+      m_robotContainer.runDryEncoderTest();
+    } else {
+      CommandScheduler.getInstance().run();
+    }
   }
 
   @Override
@@ -69,7 +73,7 @@ public class Robot extends TimedRobot {
   public void testPeriodic() {}
 
   @Override
-  public void testExit() {}
+  public void testExit() { m_robotContainer.stopMechanisms(); }
 
   @Override
   public void simulationPeriodic() {}

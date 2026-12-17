@@ -65,24 +65,24 @@ class CannonControllerTest {
         assertEquals(0, c.getFireOutput());
     }
 
-    @Test void fireStopsAfterRelativeHalfTurnAndConsumesFill() {
+    @Test void fireStopsAfterRelativeFullTurnAndConsumesFill() {
         var c = cannon();
         fill(c);
         assertTrue(c.requestFire(1, 100));
         assertEquals(0.2, c.getFireOutput());
-        c.update(1.1, 279, true);
+        c.update(1.1, 459, true);
         assertEquals(0.2, c.getFireOutput());
-        c.update(1.2, 280, true);
+        c.update(1.2, 460, true);
         assertEquals(0, c.getFireOutput());
         assertEquals(CannonController.State.EMPTY, c.getState());
-        assertFalse(c.requestFire(1.3, 280));
+        assertFalse(c.requestFire(1.3, 460));
     }
 
     @Test void encoderDirectionCanBeReversed() {
         var c = new CannonController(true, 360, -1, 0.2, 2, 0.25);
         fill(c);
         c.requestFire(1, 100);
-        c.update(1.1, -80, true);
+        c.update(1.1, -260, true);
         assertEquals(CannonController.State.EMPTY, c.getState());
         assertEquals(0, c.getFireOutput());
     }
@@ -93,7 +93,7 @@ class CannonControllerTest {
         c.requestFire(1, 100);
         assertFalse(c.requestFire(1.1, 200));
         assertFalse(c.requestFill(1.1, 1));
-        c.update(1.2, 280, true);
+        c.update(1.2, 460, true);
         assertEquals(0, c.getFireOutput());
         assertEquals(0, c.getFillOutput());
     }
@@ -210,5 +210,19 @@ class CannonControllerTest {
             assertEquals(CannonController.State.FAULT, c.getState());
             assertEquals(0, c.getFireOutput());
         }
+    }
+
+    @Test void exactPg71CalibrationDoesNotStopAtHalfTurnOrRoundDown() {
+        double revolution = 7.0 * 226233.0 / 3179.0;
+        var c = new CannonController(true, revolution, 1, 0.1, 2, 0.25);
+        fill(c);
+        assertTrue(c.requestFire(1, 4466));
+        c.update(1.1, 4716, true); // Past half a turn: keep moving.
+        assertEquals(0.1, c.getFireOutput());
+        c.update(1.2, 4964, true); // 498 counts is just short of one full turn.
+        assertEquals(0.1, c.getFireOutput());
+        c.update(1.3, 4965, true);
+        assertEquals(0, c.getFireOutput());
+        assertEquals(CannonController.State.EMPTY, c.getState());
     }
 }

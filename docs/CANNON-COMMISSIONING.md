@@ -9,7 +9,7 @@ There is no silent timed fallback. The old timed API remains only for regression
 ## Operator controller 1
 - Y/A held: raise/lower. Both/neither: stop. No installed travel-limit feedback is represented.
 - X: request SHORT calibrated-pressure preset; B: request LONG preset.
-- Left trigger held, then right trigger pressed: one encoder-measured half-turn shot. Releasing does not cancel it.
+- Left trigger held, then right trigger pressed: one encoder-measured full-turn shot. Releasing does not cancel it.
 - D-pad Left: select Manual. Right: select Auto. Initial fill always requires X/B. Mode changes during a cycle/fault are rejected.
 - Back: stop fill/fire, return to Manual, cancel ready rumble. Back does not stop swerve/elevation or vent the chamber.
 - Two short rumble pulses: settled pressure in the selected target band AND configured firing calibration are ready.
@@ -19,7 +19,7 @@ There is no silent timed fallback. The old timed API remains only for regression
 ## Manual and Auto sequences
 Both modes start filling on X/B. Filling closes at the selected target, then the controller verifies settled pressure within the configured tolerance before notifying ready.
 Manual waits for another X/B press after a confirmed shot.
-Auto remembers the last accepted preset. After the trigger half-turn, it requires stable low chamber pressure for EMPTY_CONFIRM_SECONDS AFTER motor completion, then refills once to that preset.
+Auto remembers the last accepted preset. After the trigger full-turn, it requires stable low chamber pressure for EMPTY_CONFIRM_SECONDS AFTER motor completion, then refills once to that preset.
 A fresh armed right-trigger press is required for EVERY shot. Holding fire across refill never shoots again.
 Auto never tops off a drifting ready chamber, retries a fault, fills on mode selection, or resumes after disable/reconnect.
 Back, command cancellation, disable and Operator disconnect stop outputs and return to Manual.
@@ -28,12 +28,12 @@ Incomplete firing/discharge latches a fault. There is no button to clear it and 
 ## Physical hardware checks before enabling
 Provisional roles copied from the OLD ACTIVE Cannon.java:
 - TalonSRX CAN15: elevation
-- TalonSRX CAN20: electrical filling device
-- TalonSRX CAN16: trigger motor
+- TalonSRX CAN16: electrical filling device
+- TalonSRX CAN20: trigger motor
 - roboRIO DIO0/1: trigger encoder
 - roboRIO analog0: proposed pressure signal; verify availability/wiring before use
 
-With gas isolated and chamber depressurized, identify loads, electrical ratings, motor direction and valve behavior. Verify that removing fill power closes the fill path and that the required half-turn leaves the discharge mechanism closed.
+With gas isolated and chamber depressurized, identify loads, electrical ratings, motor direction and valve behavior. Verify that removing fill power closes the fill path and that the required full-turn leaves the discharge mechanism closed.
 Confirm that the mechanical trigger is in its known starting position. An incremental encoder does not prove absolute home after restart.
 
 ## Ordered FUSCH sensor
@@ -55,7 +55,7 @@ No value below is an approved firing pressure:
 - TRIGGER_OUTPUT / TRIGGER_TIMEOUT_SECONDS / TRIGGER_STALL_SECONDS: validate with the depressurized mechanism.
 - TRIGGER_STOP_TOLERANCE_COUNTS: strict initial setting 1 count; establish an allowable position tolerance mechanically.
 
-Firing stops at the half-turn threshold. Overshoot or subsequent encoder drift outside the stopped-position tolerance faults and blocks/closes refill. Position remains monitored after a completed shot through discharge, idle, filling, settling and ready.
+Firing stops at the full-turn threshold. Overshoot or subsequent encoder drift outside the stopped-position tolerance faults and blocks/closes refill. Position remains monitored after a completed shot through discharge, idle, filling, settling and ready.
 Threshold control and encoder position do not prove physical valve sealing; validate repeatability, inertia/coast, linkage motion and closed state.
 
 ## Fault and restart procedure
@@ -78,3 +78,9 @@ Use a controlled test area for pressure trials; desktop tests do not establish m
 Run .\gradlew.bat build --console=plain.
 The suite includes legacy regressions, real WPILib scheduler/Xbox input tests, pressure and mode sequencing, ready rumble,
 calibration gates, stationary-trigger checks, faults, cancellation and reconnect behavior.
+
+## Lab findings - December 17, 2026
+
+Physical wiring: CAN 20 drives the trigger cam; CAN 16 controls gas fill; CAN 15 controls elevation. Encoder channels are roboRIO DIO 0/1. The PG71 am-0939 ratio is 226233/3179:1 with seven motor encoder pulses per revolution, giving 498.15382195659 Encoder.get() counts per cam revolution when directly coupled. One shot now requests a full revolution. A count delta does not establish absolute HOME: physically align HOME before commissioning. Trigger output is 10%, the tested motion level; timeout and stopping tolerance still need dry validation. Normal hardware/sensor verification gates remain false.
+
+For pressure calibration, build/deploy with the robot disabled and leave verification gates false. The dashboard Cannon subsystem exposes Pressure Sensor Volts and Pressure PSI even while disabled. Start with supply isolated, chamber vented and mechanical gauge at zero; record volts (nominally 0.5 V). Verify wiring/analog port and compare further points against a trusted gauge under the lab's approved pressure procedure. Do not spoof pressure or enable automatic fill to obtain calibration readings. Nominal 0.5/4.5 V endpoints are not a measured calibration.

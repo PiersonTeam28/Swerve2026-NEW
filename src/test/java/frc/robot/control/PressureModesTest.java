@@ -57,31 +57,31 @@ class PressureModesTest {
         var c = cannon();
         ready(c);
         c.requestFire(0.4, 0, 80);
-        c.update(0.5, 180, 0, true);
+        c.update(0.5, 360, 0, true);
         assertEquals(0, c.getFillOutput());
         assertEquals(0, c.getFireOutput());
-        c.update(0.61, 180, 0, true);
+        c.update(0.61, 360, 0, true);
         assertEquals(CannonController.State.EMPTY, c.getState());
         assertEquals(0, c.getFillOutput());
     }
 
-    @Test void autoRefillsOnlyAfterHalfTurnAndStableEmptyPressure() {
+    @Test void autoRefillsOnlyAfterFullTurnAndStableEmptyPressure() {
         var c = cannon();
         c.selectMode(CannonController.Mode.AUTO);
         ready(c);
         c.requestFire(0.4, 0, 80);
         c.update(0.45, 90, 0, true);
         assertEquals(0, c.getFillOutput());
-        c.update(0.5, 180, 0, true);
+        c.update(0.5, 360, 0, true);
         assertEquals(0, c.getFireOutput());
         assertEquals(0, c.getFillOutput());
-        c.update(0.56, 180, 0, true);
+        c.update(0.56, 360, 0, true);
         assertEquals(0, c.getFillOutput());
-        c.update(0.61, 180, 0, true);
+        c.update(0.61, 360, 0, true);
         assertEquals(1, c.getFillOutput());
-        c.update(0.7, 180, 80, true);
+        c.update(0.7, 360, 80, true);
         assertEquals(0, c.getFillOutput());
-        c.update(0.91, 180, 80, true);
+        c.update(0.91, 360, 80, true);
         assertEquals(CannonController.State.FILLED, c.getState());
         assertEquals(2, c.getReadySequence());
         assertEquals(0, c.getFireOutput());
@@ -103,8 +103,8 @@ class PressureModesTest {
         c.selectMode(CannonController.Mode.AUTO);
         ready(c);
         c.requestFire(0.4, 0, 80);
-        c.update(0.5, 180, 70, true);
-        c.update(1.51, 180, 70, true);
+        c.update(0.5, 360, 70, true);
+        c.update(1.51, 360, 70, true);
         assertEquals(CannonController.State.FAULT, c.getState());
         assertEquals(0, c.getFillOutput());
     }
@@ -114,11 +114,11 @@ class PressureModesTest {
         c.selectMode(CannonController.Mode.AUTO);
         ready(c);
         c.requestFire(0.4, 0, 80);
-        c.update(0.5, 180, 0, true);
-        c.update(0.55, 180, 20, true);
-        c.update(0.7, 180, 0, true);
+        c.update(0.5, 360, 0, true);
+        c.update(0.55, 360, 20, true);
+        c.update(0.7, 360, 0, true);
         assertEquals(0, c.getFillOutput());
-        c.update(0.81, 180, 0, true);
+        c.update(0.81, 360, 0, true);
         assertEquals(1, c.getFillOutput());
     }
 
@@ -129,9 +129,9 @@ class PressureModesTest {
         c.update(0.1, 0, 100, true);
         c.update(0.31, 0, 100, true);
         c.requestFire(0.4, 0, 100);
-        c.update(0.5, 180, 0, true);
-        c.update(0.61, 180, 0, true);
-        c.update(0.7, 180, 80, true);
+        c.update(0.5, 360, 0, true);
+        c.update(0.61, 360, 0, true);
+        c.update(0.7, 360, 80, true);
         assertEquals(1, c.getFillOutput());
     }
 
@@ -189,9 +189,9 @@ class PressureModesTest {
         c.selectMode(CannonController.Mode.AUTO);
         ready(c);
         c.requestFire(0.4, 0, 80);
-        c.update(0.5, 180, 0, true);
-        c.update(0.55, 180, 0, false);
-        c.update(1, 180, 0, true);
+        c.update(0.5, 360, 0, true);
+        c.update(0.55, 360, 0, false);
+        c.update(1, 360, 0, true);
         assertEquals(CannonController.Mode.MANUAL, c.getMode());
         assertEquals(0, c.getFillOutput());
     }
@@ -219,20 +219,20 @@ class PressureModesTest {
         ready(c);
         c.requestFire(0.4, 0, 80);
         c.update(0.45, 90, 0, true);
-        c.update(0.65, 180, 0, true);
-        c.update(0.67, 180, 0, true);
+        c.update(0.65, 360, 0, true);
+        c.update(0.67, 360, 0, true);
         assertEquals(0, c.getFillOutput());
-        c.update(0.76, 180, 0, true);
+        c.update(0.76, 360, 0, true);
         assertEquals(1, c.getFillOutput());
     }
 
     @Test void stoppedTriggerDriftOrInvalidEncoderBlocksAutomaticRefill() {
-        for (double count : new double[] {190, 170, Double.NaN}) {
+        for (double count : new double[] {370, 350, Double.NaN}) {
             var c = cannon();
             c.selectMode(CannonController.Mode.AUTO);
             ready(c);
             c.requestFire(0.4, 0, 80);
-            c.update(0.5, 180, 0, true);
+            c.update(0.5, 360, 0, true);
             c.update(0.61, count, 0, true);
             assertEquals(CannonController.State.FAULT, c.getState());
             assertEquals(0, c.getFillOutput());
@@ -244,10 +244,10 @@ class PressureModesTest {
         c.selectMode(CannonController.Mode.AUTO);
         ready(c);
         c.requestFire(0.4, 0, 80);
-        c.update(0.5, 180, 0, true);
-        c.update(0.61, 180, 0, true);
+        c.update(0.5, 360, 0, true);
+        c.update(0.61, 360, 0, true);
         assertEquals(1, c.getFillOutput());
-        c.update(0.7, 190, 20, true);
+        c.update(0.7, 370, 20, true);
         assertEquals(CannonController.State.FAULT, c.getState());
         assertEquals(0, c.getFillOutput());
     }
@@ -257,7 +257,7 @@ class PressureModesTest {
         c.selectMode(CannonController.Mode.AUTO);
         ready(c);
         c.requestFire(0.4, 0, 80);
-        c.update(0.5, 200, 0, true);
+        c.update(0.5, 380, 0, true);
         assertEquals(CannonController.State.FAULT, c.getState());
         assertEquals(0, c.getFillOutput());
     }
@@ -270,5 +270,24 @@ class PressureModesTest {
         c.update(0.31, 0, 80, true);
         assertEquals(0, c.getReadySequence());
         assertFalse(c.requestFire(0.4, 0, 80));
+    }
+
+    @Test void fractionalPg71FullTurnAcceptsNextWholeCountButRejectsOvershoot() {
+        for (int direction : new int[] {1, -1}) {
+            for (int travel : new int[] {499, 502}) {
+                var c = new CannonController(true, 7.0 * 226233.0 / 3179.0,
+                        direction, 0.1, 2, 0.25,
+                        new CannonController.PressureSettings(true, 80, 100, 5, 110, 3, 0.2, 3, 1, 0.1));
+                ready(c);
+                assertTrue(c.requestFire(0.4, 4466, 80));
+                c.update(0.5, 4466 + direction * 250, 0, true);
+                assertEquals(CannonController.State.FIRING, c.getState());
+                c.update(0.6, 4466 + direction * travel, 0, true);
+                assertEquals(0, c.getFireOutput());
+                assertEquals(0, c.getFillOutput());
+                assertEquals(travel == 499 ? CannonController.State.VERIFYING_DISCHARGE
+                        : CannonController.State.FAULT, c.getState());
+            }
+        }
     }
 }

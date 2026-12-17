@@ -91,6 +91,20 @@ public class RobotContainer {
         return Commands.print("No autonomous command configured");
     }
 
+
+    public void runDryEncoderTest() {
+        drivetrain.setControl(new SwerveRequest.Idle());
+        elevatorUtil.elevatorStop();
+        boolean active = Constants.ENABLE_DRY_ENCODER_TEST
+                && edu.wpi.first.wpilibj.DriverStation.isTestEnabled()
+                && edu.wpi.first.wpilibj.DriverStation.isDSAttached()
+                && edu.wpi.first.wpilibj.DriverStation.isJoystickConnected(Constants.OPERATOR_CONTROLLER_PORT);
+        cannonUtil.runDryEncoderTest(active,
+                active && joystick1.getHID().getLeftTriggerAxis() > 0.5,
+                active && joystick1.getHID().getRightBumperButton(),
+                active && joystick1.getHID().getBackButton());
+    }
+
     public void stopMechanisms() {
         cannonUtil.stop();
         elevatorUtil.elevatorStop();

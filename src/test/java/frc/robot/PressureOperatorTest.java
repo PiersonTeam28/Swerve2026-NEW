@@ -71,7 +71,7 @@ class PressureOperatorTest {
         xbox.setRightTriggerAxis(1);
         step();
         assertEquals(0.2, fire);
-        counts += 180;
+        counts += 360;
         psi = 0;
         now += 0.1;
         step();

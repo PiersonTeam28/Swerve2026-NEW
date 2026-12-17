@@ -48,7 +48,7 @@ class CannonUtilTest {
         arm[0] = true;
         command.initialize();
         assertEquals(0.2, r.fire);
-        r.count = 180;
+        r.count = 360;
         r.now = 1.1;
         r.cannon.periodic();
         assertEquals(0, r.fire);

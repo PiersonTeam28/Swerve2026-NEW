@@ -28,9 +28,11 @@ public class CannonUtil extends SubsystemBase {
     private final DoubleSupplier clock;
     private final DoubleSupplier encoderCounts;
     private final DoubleSupplier pressurePsi;
+    private DoubleSupplier pressureVolts = () -> Double.NaN;
     private final BooleanSupplier operatorActive;
     private final DoubleConsumer fillOutput;
     private final DoubleConsumer fireOutput;
+    private final frc.robot.control.DryEncoderJog dryEncoderJog = new frc.robot.control.DryEncoderJog();
     private final ReadyRumble readyRumble = new ReadyRumble();
     private DoubleConsumer rumbleOutput = value -> {};
     private int lastReadySequence;
@@ -63,6 +65,7 @@ public class CannonUtil extends SubsystemBase {
                         && DriverStation.isJoystickConnected(Constants.OPERATOR_CONTROLLER_PORT),
                 value -> hardware.fillValve.set(TalonSRXControlMode.PercentOutput, value),
                 value -> hardware.firingMotor.set(TalonSRXControlMode.PercentOutput, value));
+        pressureVolts = hardware.pressure::getVoltage;
     }
 
     /** Legacy timed simulation boundary. Production always provides pressure settings and I/O. */
@@ -146,9 +149,25 @@ public class CannonUtil extends SubsystemBase {
     }
 
     public void stop() {
+        dryEncoderJog.update(clock.getAsDouble(), encoderCounts.getAsDouble(), false, false, false, false);
         controller.abort();
         readyRumble.cancel();
         writeOutputs();
+    }
+
+
+    /** Called only by the opt-in Test-mode path; never runs the normal firing sequence. */
+    public void runDryEncoderTest(boolean active, boolean arm, boolean jog, boolean stopRequested) {
+        controller.abort();
+        readyRumble.cancel();
+        rumbleOutput.accept(0);
+        fillOutput.accept(0);
+        double count = encoderCounts.getAsDouble();
+        dryEncoderJog.update(clock.getAsDouble(), count, active, arm, jog, stopRequested);
+        fireOutput.accept(dryEncoderJog.getOutput());
+        SmartDashboard.putNumber("Cannon Dry Test/Encoder Counts", count);
+        SmartDashboard.putNumber("Cannon Dry Test/Motor Output", dryEncoderJog.getOutput());
+        SmartDashboard.putString("Cannon Dry Test/Status", dryEncoderJog.getStatus());
     }
 
     private void writeOutputs() {
@@ -173,6 +192,7 @@ public class CannonUtil extends SubsystemBase {
         builder.addStringProperty("State", () -> controller.getState().name(), null);
         builder.addStringProperty("Status", controller::getStatus, null);
         builder.addDoubleProperty("Pressure PSI", pressurePsi, null);
+        builder.addDoubleProperty("Pressure Sensor Volts", () -> pressureVolts.getAsDouble(), null);
         builder.addDoubleProperty("Target PSI", controller::getTargetPsi, null);
         builder.addDoubleProperty("Fill Commanded Output", controller::getFillOutput, null);
         builder.addDoubleProperty("Fire Commanded Output", controller::getFireOutput, null);

@@ -91,7 +91,7 @@ class OperatorControlsTest {
         xbox.setRightTriggerAxis(1);
         step();
         assertEquals(0.2, fireOutput);
-        counts = 180;
+        counts = 360;
         now += 0.1;
         step();
         assertEquals(0, fireOutput);
