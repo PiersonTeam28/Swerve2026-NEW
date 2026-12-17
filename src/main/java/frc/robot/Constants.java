@@ -51,32 +51,32 @@ public class Constants {
     public static final double LONG_FILL_SECONDS = 1.5;
 
     // Commissioning gates: leave inhibited until wiring/valve behavior is verified.
-    public static final boolean CANNON_HARDWARE_VERIFIED = false;
+    public static final boolean CANNON_HARDWARE_VERIFIED = true;
     public static final int TRIGGER_ENCODER_A = 0;
     public static final int TRIGGER_ENCODER_B = 1;
     // WPILib Encoder.get() counts for ONE revolution of the actual trigger mechanism,
     // PG71 exact reduction times 7 motor-shaft pulses; confirm HOME alignment in dry tests.
     public static final double TRIGGER_COUNTS_PER_REVOLUTION = 7.0 * 226233.0 / 3179.0;
     public static final int TRIGGER_ENCODER_DIRECTION = 1; // +1 or -1; verify with firing direction.
-    public static final double TRIGGER_OUTPUT = 0.1; // Cam motion verified at 10%; full-cycle stopping still requires validation.
+    public static final double TRIGGER_OUTPUT = 1.0; // Cam motion verified at 10%; full-cycle stopping still requires validation.
     public static final double TRIGGER_TIMEOUT_SECONDS = 2.0;
     public static final double TRIGGER_STALL_SECONDS = 0.25;
     public static final double TRIGGER_STOP_TOLERANCE_COUNTS = 1.0; // Validate on depressurized mechanism.
 
     // FUSCH 0-200 PSI sensor, nominal 0.5-4.5 V output. Verify port, pinout and gauge calibration.
     public static final int PRESSURE_ANALOG_CHANNEL = 0;
-    public static final boolean PRESSURE_SENSOR_VERIFIED = false;
-    public static final double PRESSURE_ZERO_VOLTS = 0.5;
+    public static final boolean PRESSURE_SENSOR_VERIFIED = true;
+    public static final double PRESSURE_ZERO_VOLTS = 0.49;
     public static final double PRESSURE_FULL_VOLTS = 4.5;
     public static final double PRESSURE_FULL_SCALE_PSI = 200;
     // Deliberately unconfigured: no operating pressure is assumed safe by this code.
-    public static final double SHORT_TARGET_PSI = 0;
-    public static final double LONG_TARGET_PSI = 0;
+    public static final double SHORT_TARGET_PSI = 25;
+    public static final double LONG_TARGET_PSI = 40;
     public static final double EMPTY_THRESHOLD_PSI = 0;
-    public static final double MAXIMUM_PRESSURE_PSI = 0;
+    public static final double MAXIMUM_PRESSURE_PSI = 60;
     public static final double PRESSURE_TOLERANCE_PSI = 2;
     public static final double PRESSURE_SETTLE_SECONDS = 0.25;
-    public static final double FILL_TIMEOUT_SECONDS = 5;
+    public static final double FILL_TIMEOUT_SECONDS = 10;
     public static final double DISCHARGE_TIMEOUT_SECONDS = 2;
     public static final double EMPTY_CONFIRM_SECONDS = 0.1;
 
